@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  notes        Note[] // Relación: Un usuario puede tener muchas notas
+}
+
+model Note {
+  id              String   @id @default(uuid())
+  title           String
+  markdownContent String   @db.Text // Usamos Text porque los apuntes pueden ser largos
+  imageUrl        String?  // Opcional, por si decidís guardar la foto original
+  createdAt       DateTime @default(now())
+  
+  // Relación con el usuario
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assets          NoteAsset[]
+}
+
+model NoteAsset {
+  id        String   @id @default(uuid())
+  imageUrl  String   // La ruta del recorte guardado en tu servidor
+  createdAt DateTime @default(now())
+
+  // Si se borra la Nota, se borran sus recortes asociados de la BD
+  noteId    String
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+}
