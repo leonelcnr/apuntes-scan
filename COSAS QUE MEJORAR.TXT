@@ -1,0 +1,6 @@
+Mejorar el promt para el formato markdown
+
+Agregar opciones para mejorar el formato de salida
+
+Poder agregar las fotos de los recortes
+Buscar la forma de que se guarde de mejor forma los recortes, si ahora copio y pego no se copia el recorte

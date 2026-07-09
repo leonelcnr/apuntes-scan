@@ -2,8 +2,8 @@
 import { Router } from 'express';
 import { upload } from '../middlewares/uploads.js';
 import { type Request, type Response } from 'express';
-import { analyzeImageToMarkdown } from '../services/ia.services.js';
-import { PrismaClient } from '@prisma/client';
+import { analizarImagen } from '../services/ia.services.js';
+import { PrismaClient } from '../../generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import fs from 'fs';
@@ -28,10 +28,14 @@ router.post('/scan', upload.single('image'), async (req: Request, res: Response)
             return res.status(400).json({ error: 'No se subió ninguna imagen' });
         }
 
-        const markdownResult = await analyzeImageToMarkdown(
-            req.file.buffer,
-            req.file.mimetype);
+      const formato: 'canvas' | 'markdown' = req.body.formato === 'markdown' ? 'markdown' : 'canvas';
 
+      const resultado = await analizarImagen(
+        req.file.buffer,
+        req.file.mimetype, formato);
+
+
+      //Aca deberian ir mas usuarios
         let user = await prisma.user.findFirst();
         if (!user) {
             user = await prisma.user.create({
@@ -47,14 +51,17 @@ router.post('/scan', upload.single('image'), async (req: Request, res: Response)
         const newNote = await prisma.note.create({
             data: {
                 title: 'Apunte Escaneado', // Por ahora genérico
-                markdownContent: markdownResult,
+                canvasContent: resultado,
+                format: formato,
                 userId: user.id
             }
         });
 
         res.json({
             status: 'success',
-            markdown: markdownResult,
+            formato,
+            canvas: formato === 'canvas' ? resultado : undefined,
+            markdown: formato === 'markdown' ? resultado : undefined,
             data: newNote
         });
 
@@ -93,4 +100,4 @@ router.post('/upload-crop', upload.single('image'), async (req: Request, res: Re
     }
 });
 
-export default router;
+export default router;

@@ -130,7 +130,8 @@ exports.Prisma.UserScalarFieldEnum = {
 exports.Prisma.NoteScalarFieldEnum = {
   id: 'id',
   title: 'title',
-  markdownContent: 'markdownContent',
+  canvasContent: 'canvasContent',
+  format: 'format',
   imageUrl: 'imageUrl',
   createdAt: 'createdAt',
   userId: 'userId'
@@ -148,9 +149,19 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
 exports.Prisma.QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 
 exports.Prisma.NullsOrder = {

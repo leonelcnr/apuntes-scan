@@ -2184,7 +2184,7 @@ export namespace Prisma {
   export type NoteMinAggregateOutputType = {
     id: string | null
     title: string | null
-    markdownContent: string | null
+    format: string | null
     imageUrl: string | null
     createdAt: Date | null
     userId: string | null
@@ -2193,7 +2193,7 @@ export namespace Prisma {
   export type NoteMaxAggregateOutputType = {
     id: string | null
     title: string | null
-    markdownContent: string | null
+    format: string | null
     imageUrl: string | null
     createdAt: Date | null
     userId: string | null
@@ -2202,7 +2202,8 @@ export namespace Prisma {
   export type NoteCountAggregateOutputType = {
     id: number
     title: number
-    markdownContent: number
+    canvasContent: number
+    format: number
     imageUrl: number
     createdAt: number
     userId: number
@@ -2213,7 +2214,7 @@ export namespace Prisma {
   export type NoteMinAggregateInputType = {
     id?: true
     title?: true
-    markdownContent?: true
+    format?: true
     imageUrl?: true
     createdAt?: true
     userId?: true
@@ -2222,7 +2223,7 @@ export namespace Prisma {
   export type NoteMaxAggregateInputType = {
     id?: true
     title?: true
-    markdownContent?: true
+    format?: true
     imageUrl?: true
     createdAt?: true
     userId?: true
@@ -2231,7 +2232,8 @@ export namespace Prisma {
   export type NoteCountAggregateInputType = {
     id?: true
     title?: true
-    markdownContent?: true
+    canvasContent?: true
+    format?: true
     imageUrl?: true
     createdAt?: true
     userId?: true
@@ -2313,7 +2315,8 @@ export namespace Prisma {
   export type NoteGroupByOutputType = {
     id: string
     title: string
-    markdownContent: string
+    canvasContent: JsonValue
+    format: string
     imageUrl: string | null
     createdAt: Date
     userId: string
@@ -2339,7 +2342,8 @@ export namespace Prisma {
   export type NoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
-    markdownContent?: boolean
+    canvasContent?: boolean
+    format?: boolean
     imageUrl?: boolean
     createdAt?: boolean
     userId?: boolean
@@ -2351,7 +2355,8 @@ export namespace Prisma {
   export type NoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
-    markdownContent?: boolean
+    canvasContent?: boolean
+    format?: boolean
     imageUrl?: boolean
     createdAt?: boolean
     userId?: boolean
@@ -2361,7 +2366,8 @@ export namespace Prisma {
   export type NoteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
-    markdownContent?: boolean
+    canvasContent?: boolean
+    format?: boolean
     imageUrl?: boolean
     createdAt?: boolean
     userId?: boolean
@@ -2371,13 +2377,14 @@ export namespace Prisma {
   export type NoteSelectScalar = {
     id?: boolean
     title?: boolean
-    markdownContent?: boolean
+    canvasContent?: boolean
+    format?: boolean
     imageUrl?: boolean
     createdAt?: boolean
     userId?: boolean
   }
 
-  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "markdownContent" | "imageUrl" | "createdAt" | "userId", ExtArgs["result"]["note"]>
+  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "canvasContent" | "format" | "imageUrl" | "createdAt" | "userId", ExtArgs["result"]["note"]>
   export type NoteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     assets?: boolean | Note$assetsArgs<ExtArgs>
@@ -2399,7 +2406,8 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       title: string
-      markdownContent: string
+      canvasContent: Prisma.JsonValue
+      format: string
       imageUrl: string | null
       createdAt: Date
       userId: string
@@ -2830,7 +2838,8 @@ export namespace Prisma {
   interface NoteFieldRefs {
     readonly id: FieldRef<"Note", 'String'>
     readonly title: FieldRef<"Note", 'String'>
-    readonly markdownContent: FieldRef<"Note", 'String'>
+    readonly canvasContent: FieldRef<"Note", 'Json'>
+    readonly format: FieldRef<"Note", 'String'>
     readonly imageUrl: FieldRef<"Note", 'String'>
     readonly createdAt: FieldRef<"Note", 'DateTime'>
     readonly userId: FieldRef<"Note", 'String'>
@@ -4354,7 +4363,8 @@ export namespace Prisma {
   export const NoteScalarFieldEnum: {
     id: 'id',
     title: 'title',
-    markdownContent: 'markdownContent',
+    canvasContent: 'canvasContent',
+    format: 'format',
     imageUrl: 'imageUrl',
     createdAt: 'createdAt',
     userId: 'userId'
@@ -4381,12 +4391,28 @@ export namespace Prisma {
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
   export const QueryMode: {
     default: 'default',
     insensitive: 'insensitive'
   };
 
   export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   export const NullsOrder: {
@@ -4427,6 +4453,20 @@ export namespace Prisma {
    * Reference to a field of type 'DateTime[]'
    */
   export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -4503,7 +4543,8 @@ export namespace Prisma {
     NOT?: NoteWhereInput | NoteWhereInput[]
     id?: StringFilter<"Note"> | string
     title?: StringFilter<"Note"> | string
-    markdownContent?: StringFilter<"Note"> | string
+    canvasContent?: JsonFilter<"Note">
+    format?: StringFilter<"Note"> | string
     imageUrl?: StringNullableFilter<"Note"> | string | null
     createdAt?: DateTimeFilter<"Note"> | Date | string
     userId?: StringFilter<"Note"> | string
@@ -4514,7 +4555,8 @@ export namespace Prisma {
   export type NoteOrderByWithRelationInput = {
     id?: SortOrder
     title?: SortOrder
-    markdownContent?: SortOrder
+    canvasContent?: SortOrder
+    format?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     userId?: SortOrder
@@ -4528,7 +4570,8 @@ export namespace Prisma {
     OR?: NoteWhereInput[]
     NOT?: NoteWhereInput | NoteWhereInput[]
     title?: StringFilter<"Note"> | string
-    markdownContent?: StringFilter<"Note"> | string
+    canvasContent?: JsonFilter<"Note">
+    format?: StringFilter<"Note"> | string
     imageUrl?: StringNullableFilter<"Note"> | string | null
     createdAt?: DateTimeFilter<"Note"> | Date | string
     userId?: StringFilter<"Note"> | string
@@ -4539,7 +4582,8 @@ export namespace Prisma {
   export type NoteOrderByWithAggregationInput = {
     id?: SortOrder
     title?: SortOrder
-    markdownContent?: SortOrder
+    canvasContent?: SortOrder
+    format?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     userId?: SortOrder
@@ -4554,7 +4598,8 @@ export namespace Prisma {
     NOT?: NoteScalarWhereWithAggregatesInput | NoteScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Note"> | string
     title?: StringWithAggregatesFilter<"Note"> | string
-    markdownContent?: StringWithAggregatesFilter<"Note"> | string
+    canvasContent?: JsonWithAggregatesFilter<"Note">
+    format?: StringWithAggregatesFilter<"Note"> | string
     imageUrl?: StringNullableWithAggregatesFilter<"Note"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
     userId?: StringWithAggregatesFilter<"Note"> | string
@@ -4666,7 +4711,8 @@ export namespace Prisma {
   export type NoteCreateInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     user: UserCreateNestedOneWithoutNotesInput
@@ -4676,7 +4722,8 @@ export namespace Prisma {
   export type NoteUncheckedCreateInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     userId: string
@@ -4686,7 +4733,8 @@ export namespace Prisma {
   export type NoteUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutNotesNestedInput
@@ -4696,7 +4744,8 @@ export namespace Prisma {
   export type NoteUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     userId?: StringFieldUpdateOperationsInput | string
@@ -4706,7 +4755,8 @@ export namespace Prisma {
   export type NoteCreateManyInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     userId: string
@@ -4715,7 +4765,8 @@ export namespace Prisma {
   export type NoteUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -4723,7 +4774,8 @@ export namespace Prisma {
   export type NoteUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     userId?: StringFieldUpdateOperationsInput | string
@@ -4865,6 +4917,29 @@ export namespace Prisma {
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
@@ -4904,7 +4979,8 @@ export namespace Prisma {
   export type NoteCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
-    markdownContent?: SortOrder
+    canvasContent?: SortOrder
+    format?: SortOrder
     imageUrl?: SortOrder
     createdAt?: SortOrder
     userId?: SortOrder
@@ -4913,7 +4989,7 @@ export namespace Prisma {
   export type NoteMaxOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
-    markdownContent?: SortOrder
+    format?: SortOrder
     imageUrl?: SortOrder
     createdAt?: SortOrder
     userId?: SortOrder
@@ -4922,10 +4998,36 @@ export namespace Prisma {
   export type NoteMinOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
-    markdownContent?: SortOrder
+    format?: SortOrder
     imageUrl?: SortOrder
     createdAt?: SortOrder
     userId?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
   }
 
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -5176,6 +5278,29 @@ export namespace Prisma {
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
@@ -5208,7 +5333,8 @@ export namespace Prisma {
   export type NoteCreateWithoutUserInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     assets?: NoteAssetCreateNestedManyWithoutNoteInput
@@ -5217,7 +5343,8 @@ export namespace Prisma {
   export type NoteUncheckedCreateWithoutUserInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     assets?: NoteAssetUncheckedCreateNestedManyWithoutNoteInput
@@ -5255,7 +5382,8 @@ export namespace Prisma {
     NOT?: NoteScalarWhereInput | NoteScalarWhereInput[]
     id?: StringFilter<"Note"> | string
     title?: StringFilter<"Note"> | string
-    markdownContent?: StringFilter<"Note"> | string
+    canvasContent?: JsonFilter<"Note">
+    format?: StringFilter<"Note"> | string
     imageUrl?: StringNullableFilter<"Note"> | string | null
     createdAt?: DateTimeFilter<"Note"> | Date | string
     userId?: StringFilter<"Note"> | string
@@ -5356,7 +5484,8 @@ export namespace Prisma {
   export type NoteCreateWithoutAssetsInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     user: UserCreateNestedOneWithoutNotesInput
@@ -5365,7 +5494,8 @@ export namespace Prisma {
   export type NoteUncheckedCreateWithoutAssetsInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
     userId: string
@@ -5390,7 +5520,8 @@ export namespace Prisma {
   export type NoteUpdateWithoutAssetsInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutNotesNestedInput
@@ -5399,7 +5530,8 @@ export namespace Prisma {
   export type NoteUncheckedUpdateWithoutAssetsInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     userId?: StringFieldUpdateOperationsInput | string
@@ -5408,7 +5540,8 @@ export namespace Prisma {
   export type NoteCreateManyUserInput = {
     id?: string
     title: string
-    markdownContent: string
+    canvasContent: JsonNullValueInput | InputJsonValue
+    format: string
     imageUrl?: string | null
     createdAt?: Date | string
   }
@@ -5416,7 +5549,8 @@ export namespace Prisma {
   export type NoteUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assets?: NoteAssetUpdateManyWithoutNoteNestedInput
@@ -5425,7 +5559,8 @@ export namespace Prisma {
   export type NoteUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assets?: NoteAssetUncheckedUpdateManyWithoutNoteNestedInput
@@ -5434,7 +5569,8 @@ export namespace Prisma {
   export type NoteUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    markdownContent?: StringFieldUpdateOperationsInput | string
+    canvasContent?: JsonNullValueInput | InputJsonValue
+    format?: StringFieldUpdateOperationsInput | string
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

@@ -8,18 +8,19 @@ import { Sparkles, FileText, Image as ImageIcon, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  const { markdownContent, clearNote, imageFile } = useNoteStore();
+  const { canvas, clearNote, imageFile } = useNoteStore();
   const [mobileTab, setMobileTab] = useState<"image" | "editor">("image");
 
   const handleSaveNote = () => {
-    if (!markdownContent) return;
-    const blob = new Blob([markdownContent], {
-      type: "text/markdown;charset=utf-8",
+    if (!canvas) return;
+    // Exportar el canvas como archivo .canvas (formato JSON de Obsidian)
+    const blob = new Blob([JSON.stringify(canvas, null, 2)], {
+      type: "application/json",
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `apunte-transcrito-${Date.now()}.md`;
+    link.download = `apunte-${Date.now()}.canvas`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -38,18 +39,18 @@ export default function Home() {
                 NoteScan
               </h1>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold uppercase tracking-wider">
-                MD
+                Canvas
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground hidden sm:block">
-              Convierte apuntes físicos a Markdown estructurado con IA
+              Convierte apuntes físicos a Canvas de Obsidian con IA
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Botones de acción general */}
-          {markdownContent !== null && (
+          {canvas !== null && (
             <>
               <Button
                 variant="outline"
@@ -65,7 +66,7 @@ export default function Home() {
                 className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-md shadow-primary/20 flex items-center gap-1.5"
               >
                 <Save className="h-3.5 w-3.5" />
-                Exportar .md
+                Exportar .canvas
               </Button>
             </>
           )}
@@ -81,7 +82,7 @@ export default function Home() {
             <ImageCropVisor />
           </div>
 
-          {/* Editor de Markdown (7 columns) */}
+          {/* Visor de Canvas (7 columns) */}
           <div className="col-span-7 xl:col-span-7">
             <NoteEditor />
           </div>
@@ -112,16 +113,16 @@ export default function Home() {
                   ? "bg-secondary text-secondary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
-              disabled={markdownContent === null}
+              disabled={canvas === null}
               title={
-                markdownContent === null
+                canvas === null
                   ? "Primero debes escanear un apunte"
                   : ""
               }
-              style={{ opacity: markdownContent === null ? 0.5 : 1 }}
+              style={{ opacity: canvas === null ? 0.5 : 1 }}
             >
               <FileText className="h-4 w-4" />
-              Editor Markdown
+              Visor Canvas
             </button>
           </div>
 

@@ -23,10 +23,11 @@ model User {
 model Note {
   id              String   @id @default(uuid())
   title           String
-  markdownContent String   @db.Text // Usamos Text porque los apuntes pueden ser largos
+  canvasContent   Json
+  format          String   // si es canvas o markdown
   imageUrl        String?  // Opcional, por si decidís guardar la foto original
   createdAt       DateTime @default(now())
-  
+
   // Relación con el usuario
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)

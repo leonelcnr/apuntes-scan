@@ -3,123 +3,147 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { useNoteStore } from '../store/useNoteStore';
-import { Card } from './ui/card';
-import { 
-    FileText, 
-    Eye, 
-    Columns, 
-    Loader2, 
-    Heading1, 
-    Heading2, 
-    Bold, 
-    List, 
-    Code, 
-    Image as ImageIcon,
-    AlertCircle,
-    CheckCircle
-} from 'lucide-react';
+import remarkFrontmatter from 'remark-frontmatter';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
+import { useNoteStore } from '../store/useNoteStore';
+import { Card } from './ui/card';
+import { type CanvasNode } from '../store/canvas.types';
+import {
+    Loader2,
+    AlertCircle,
+    Network,
+    FileText,
+    Image as ImageIcon,
+    Code,
+    Eye,
+    CheckCircle,
+} from 'lucide-react';
 
-
-export const NoteEditor = () => {
-    const { 
-        markdownContent, 
-        setMarkdownContent, 
-        isLoading, 
-        error 
-    } = useNoteStore();
-
-    // Modos de vista: 'editor' | 'preview' | 'split'
-    const [viewMode, setViewMode] = useState<'editor' | 'preview' | 'split'>('split');
-
-    const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        setMarkdownContent(e.target.value);
-    };
-
-    const insertText = (before: string, after: string = '') => {
-        const textarea = document.getElementById('markdown-textarea') as HTMLTextAreaElement;
-        if (!textarea) return;
-
-        const start = textarea.selectionStart;
-        const end = textarea.selectionEnd;
-        const text = textarea.value;
-        const selected = text.substring(start, end);
-        const replacement = before + selected + after;
-
-        const newContent = text.substring(0, start) + replacement + text.substring(end);
-        setMarkdownContent(newContent);
-
-        // Hacer foco y re-seleccionar
-        setTimeout(() => {
-            textarea.focus();
-            textarea.setSelectionRange(start + before.length, start + before.length + selected.length);
-        }, 50);
-    };
-
-    // Componentes personalizados para renderizar el Markdown de forma ultra estética sin Tailwind Typography
-    const markdownComponents = {
-        h1: ({ ...props }) => <h1 className="text-2xl font-bold text-foreground mt-6 mb-3 pb-2 border-b border-border" {...props} />,
-        h2: ({ ...props }) => <h2 className="text-xl font-bold text-foreground/90 mt-5 mb-2.5 pb-1 border-b border-border/60" {...props} />,
-        h3: ({ ...props }) => <h3 className="text-lg font-semibold text-foreground/80 mt-4 mb-2" {...props} />,
-        p: ({ ...props }) => <p className="text-sm text-foreground/80 leading-relaxed mb-4" {...props} />,
-        ul: ({ ...props }) => <ul className="list-disc pl-6 mb-4 text-sm text-foreground/80 space-y-1.5" {...props} />,
-        ol: ({ ...props }) => <ol className="list-decimal pl-6 mb-4 text-sm text-foreground/80 space-y-1.5" {...props} />,
-        li: ({ ...props }) => <li className="text-foreground/80" {...props} />,
-        code: ({ className, children, ...props }: any) => {
-            const match = /language-(\w+)/.exec(className || '');
-            const isInline = !match;
-            return isInline ? (
-                <code className="bg-muted text-primary font-mono px-1.5 py-0.5 rounded text-xs border border-border/30" {...props}>
+// Componentes personalizados para renderizar Markdown, compartidos entre
+// la vista de nodo de canvas y la vista de markdown "plano".
+const componentesMarkdown = {
+    h1: ({ ...props }) => (
+        <h1 className="text-xl font-bold text-foreground mt-4 mb-2 pb-1 border-b border-border" {...props} />
+    ),
+    h2: ({ ...props }) => (
+        <h2 className="text-lg font-bold text-foreground/90 mt-3 mb-2" {...props} />
+    ),
+    h3: ({ ...props }) => (
+        <h3 className="text-base font-semibold text-foreground/80 mt-2 mb-1" {...props} />
+    ),
+    p: ({ ...props }) => (
+        <p className="text-sm text-foreground/80 leading-relaxed mb-3" {...props} />
+    ),
+    ul: ({ ...props }) => (
+        <ul className="list-disc pl-5 mb-3 text-sm text-foreground/80 space-y-1" {...props} />
+    ),
+    ol: ({ ...props }) => (
+        <ol className="list-decimal pl-5 mb-3 text-sm text-foreground/80 space-y-1" {...props} />
+    ),
+    li: ({ ...props }) => <li className="text-foreground/80" {...props} />,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    code: ({ className, children, ...props }: any) => {
+        const coincideIdioma = /language-(\w+)/.exec(className || '');
+        const esCodigoLinea = !coincideIdioma;
+        return esCodigoLinea ? (
+            <code
+                className="bg-muted text-primary font-mono px-1.5 py-0.5 rounded text-xs border border-border/30"
+                {...props}
+            >
+                {children}
+            </code>
+        ) : (
+            <pre className="bg-background p-3 rounded-lg border border-border overflow-x-auto my-3">
+                <code className="text-xs text-foreground/80 font-mono" {...props}>
                     {children}
                 </code>
-            ) : (
-                <pre className="bg-background p-4 rounded-xl border border-border overflow-x-auto my-4">
-                    <code className="text-xs text-foreground/80 font-mono" {...props}>
-                        {children}
-                    </code>
-                </pre>
-            );
-        },
-        blockquote: ({ ...props }) => (
-            <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground bg-muted/40 py-2 rounded-r-lg my-4" {...props} />
-        ),
-        table: ({ ...props }) => (
-            <div className="overflow-x-auto my-5 rounded-lg border border-border">
-                <table className="w-full text-sm border-collapse text-left text-foreground/80" {...props} />
+            </pre>
+        );
+    },
+    blockquote: ({ ...props }) => (
+        <blockquote
+            className="border-l-4 border-primary pl-4 italic text-muted-foreground bg-muted/40 py-2 rounded-r-lg my-3"
+            {...props}
+        />
+    ),
+};
+
+// Bloque reutilizable que renderiza un string de Markdown con el estilo del proyecto
+const BloqueMarkdown = ({ contenido }: { contenido: string }) => (
+    <div className="bg-background/50 border border-border/60 rounded-xl p-4">
+        <div className="prose prose-invert max-w-none">
+            <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkMath, remarkFrontmatter]}
+                rehypePlugins={[rehypeKatex]}
+                components={componentesMarkdown}
+            >
+                {contenido}
+            </ReactMarkdown>
+        </div>
+    </div>
+);
+
+// Header con el toggle de vista (izquierda) + slot de estadísticas (derecha),
+// compartido entre la vista de canvas y la de markdown.
+const EncabezadoVista = ({
+    modoVista,
+    setModoVista,
+    etiquetaPrimaria,
+    iconoPrimario,
+    estadisticas,
+}: {
+    modoVista: 'primaria' | 'json';
+    setModoVista: (modo: 'primaria' | 'json') => void;
+    etiquetaPrimaria: string;
+    iconoPrimario: React.ReactNode;
+    estadisticas?: React.ReactNode;
+}) => (
+    <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-2">
+        <div className="flex bg-background p-1 rounded-lg border border-border text-xs">
+            <button
+                onClick={() => setModoVista('primaria')}
+                className={`px-3 py-1.5 rounded-md font-medium transition-all flex items-center gap-1.5 ${
+                    modoVista === 'primaria'
+                        ? 'bg-secondary text-secondary-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                }`}
+            >
+                {iconoPrimario}
+                {etiquetaPrimaria}
+            </button>
+            <button
+                onClick={() => setModoVista('json')}
+                className={`px-3 py-1.5 rounded-md font-medium transition-all flex items-center gap-1.5 ${
+                    modoVista === 'json'
+                        ? 'bg-secondary text-secondary-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                }`}
+            >
+                <Code className="h-3 w-3" />
+                JSON
+            </button>
+        </div>
+
+        {estadisticas && (
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                {estadisticas}
             </div>
-        ),
-        thead: ({ ...props }) => <thead className="bg-muted text-xs font-semibold text-muted-foreground border-b border-border" {...props} />,
-        tbody: ({ ...props }) => <tbody className="divide-y divide-border/50" {...props} />,
-        tr: ({ ...props }) => <tr className="hover:bg-muted/30 transition-colors" {...props} />,
-        th: ({ ...props }) => <th className="px-4 py-3 font-medium" {...props} />,
-        td: ({ ...props }) => <td className="px-4 py-3 text-muted-foreground font-normal" {...props} />,
-        img: ({ src, alt, ...props }: any) => {
-            if (!src) return null;
-            return (
-                <span className="block my-6 flex flex-col items-center gap-2">
-                    <img 
-                        src={src} 
-                        alt={alt} 
-                        className="max-h-[300px] object-contain rounded-xl border border-border shadow bg-background p-1 hover:scale-[1.01] transition-transform" 
-                        {...props} 
-                    />
-                    {alt && <span className="text-[11px] text-muted-foreground italic">{alt}</span>}
-                </span>
-            );
-        },
-        a: ({ ...props }) => <a className="text-primary hover:underline font-medium" {...props} />
-    };
+        )}
+    </div>
+);
+
+export const NoteEditor = () => {
+    const { canvas, markdownContent, resultadoFormato, isLoading, error } = useNoteStore();
+    const [modoVista, setModoVista] = useState<'primaria' | 'json'>('primaria');
 
     if (isLoading) {
         return (
             <div className="flex flex-col gap-4 items-center justify-center p-6 bg-muted/20 border border-border/80 rounded-2xl min-h-[500px]">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
                 <div className="text-center space-y-1">
-                    <p className="text-sm font-medium text-foreground/85">El modelo está transcribiendo el apunte...</p>
-                    <p className="text-xs text-muted-foreground">Esto suele tomar entre 5 y 10 segundos según el tamaño del texto.</p>
+                    <p className="text-sm font-medium text-foreground/85">Escaneando el apunte...</p>
                 </div>
             </div>
         );
@@ -137,139 +161,123 @@ export const NoteEditor = () => {
         );
     }
 
-    if (markdownContent === null) {
+    const hayResultado =
+        (resultadoFormato === 'canvas' && !!canvas) ||
+        (resultadoFormato === 'markdown' && !!markdownContent);
+
+    if (!hayResultado) {
         return (
             <div className="flex flex-col gap-4 items-center justify-center p-6 bg-muted/20 border border-border/80 rounded-2xl min-h-[500px]">
-                <FileText className="h-10 w-10 text-muted-foreground/50" />
+                <Network className="h-10 w-10 text-muted-foreground/50" />
                 <div className="text-center space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Sin apunte cargado</p>
-                    <p className="text-xs text-muted-foreground/75">Sube una imagen de tu apunte a la izquierda para ver el Markdown transcrito.</p>
+                    <p className="text-sm font-medium text-muted-foreground">Sin apunte generado</p>
+                    <p className="text-xs text-muted-foreground/75">
+                        Sube una imagen de tu apunte a la izquierda para generarlo (elegí el formato arriba).
+                    </p>
                 </div>
             </div>
         );
     }
 
+    // --- Vista de Markdown "plano" ---
+    if (resultadoFormato === 'markdown' && markdownContent) {
+        return (
+            <Card className="bg-card/45 border-border p-5 flex flex-col gap-4 rounded-2xl backdrop-blur-sm shadow-xl min-h-[500px] lg:h-[680px] flex-1 overflow-hidden">
+                <EncabezadoVista
+                    modoVista={modoVista}
+                    setModoVista={setModoVista}
+                    etiquetaPrimaria="Texto"
+                    iconoPrimario={<Eye className="h-3 w-3" />}
+                    estadisticas={
+                        <span className="flex items-center gap-1">
+                            <FileText className="h-3.5 w-3.5" />
+                            {markdownContent.length} caracteres
+                        </span>
+                    }
+                />
+
+                <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                    {modoVista === 'primaria' ? (
+                        <BloqueMarkdown contenido={markdownContent} />
+                    ) : (
+                        <pre className="bg-background border border-border/80 rounded-xl p-4 text-xs font-mono text-foreground/80 overflow-x-auto whitespace-pre-wrap break-words">
+                            {markdownContent}
+                        </pre>
+                    )}
+                </div>
+            </Card>
+        );
+    }
+
+    // --- Vista de Canvas (nodos) ---
+    if (!canvas) {
+        return null;
+    }
+
+    const nodosTexto = canvas.nodes.filter((n) => n.type === 'text');
+    const nodosArchivo = canvas.nodes.filter((n) => n.type === 'file');
+    const cantidadConexiones = canvas.edges?.length ?? 0;
+
     return (
         <Card className="bg-card/45 border-border p-5 flex flex-col gap-4 rounded-2xl backdrop-blur-sm shadow-xl min-h-[500px] lg:h-[680px] flex-1 overflow-hidden">
-            {/* Header / View Switcher */}
-            <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-2">
-                <div className="flex bg-background p-1 rounded-lg border border-border text-xs">
-                    <button 
-                        onClick={() => setViewMode('editor')}
-                        className={`px-3 py-1.5 rounded-md font-medium transition-all flex items-center gap-1.5 ${viewMode === 'editor' ? 'bg-secondary text-secondary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                    >
-                        <FileText className="h-3 w-3" />
-                        Editor
-                    </button>
-                    <button 
-                        onClick={() => setViewMode('preview')}
-                        className={`px-3 py-1.5 rounded-md font-medium transition-all flex items-center gap-1.5 ${viewMode === 'preview' ? 'bg-secondary text-secondary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                    >
-                        <Eye className="h-3 w-3" />
-                        Previsualizar
-                    </button>
-                    <button 
-                        onClick={() => setViewMode('split')}
-                        className={`hidden lg:flex px-3 py-1.5 rounded-md font-medium transition-all items-center gap-1.5 ${viewMode === 'split' ? 'bg-secondary text-secondary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                    >
-                        <Columns className="h-3 w-3" />
-                        Ambos (Split)
-                    </button>
-                </div>
-                
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
-                    <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                    Sincronizado con IA
-                </div>
-            </div>
+            <EncabezadoVista
+                modoVista={modoVista}
+                setModoVista={setModoVista}
+                etiquetaPrimaria="Nodos"
+                iconoPrimario={<Eye className="h-3 w-3" />}
+                estadisticas={
+                    <>
+                        <span className="flex items-center gap-1">
+                            <FileText className="h-3.5 w-3.5" />
+                            {nodosTexto.length} texto{nodosTexto.length !== 1 ? 's' : ''}
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <ImageIcon className="h-3.5 w-3.5" />
+                            {nodosArchivo.length} imagen{nodosArchivo.length !== 1 ? 'es' : ''}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                            <CheckCircle className="h-3.5 w-3.5 text-primary" />
+                            {cantidadConexiones} conexión{cantidadConexiones !== 1 ? 'es' : ''}
+                        </span>
+                    </>
+                }
+            />
 
-            {/* Quick insert toolbar (Only visible if editor is active) */}
-            {viewMode !== 'preview' && (
-                <div className="bg-background/80 border border-border/80 px-3 py-1.5 rounded-lg flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mr-2">Insertar:</span>
-                    <button 
-                        onClick={() => insertText('# ', '\n')}
-                        title="Título Principal"
-                        className="p-1 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground text-xs flex items-center gap-1"
-                    >
-                        <Heading1 className="h-3.5 w-3.5" />
-                    </button>
-                    <button 
-                        onClick={() => insertText('## ', '\n')}
-                        title="Subtítulo"
-                        className="p-1 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground text-xs flex items-center gap-1"
-                    >
-                        <Heading2 className="h-3.5 w-3.5" />
-                    </button>
-                    <button 
-                        onClick={() => insertText('**', '**')}
-                        title="Negrita"
-                        className="p-1 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground text-xs"
-                    >
-                        <Bold className="h-3.5 w-3.5" />
-                    </button>
-                    <button 
-                        onClick={() => insertText('- ', '\n')}
-                        title="Lista"
-                        className="p-1 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground text-xs"
-                    >
-                        <List className="h-3.5 w-3.5" />
-                    </button>
-                    <button 
-                        onClick={() => insertText('`', '`')}
-                        title="Código"
-                        className="p-1 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground text-xs"
-                    >
-                        <Code className="h-3.5 w-3.5" />
-                    </button>
-                    <div className="w-px h-4 bg-border mx-1"></div>
-                    <button 
-                        onClick={() => insertText('$$ ', ' $$')}
-                        className="px-2 py-0.5 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground font-mono text-[10px] font-bold"
-                        title="Fórmula matemática LaTeX"
-                    >
-                        Fórmula
-                    </button>
-                    <button 
-                        onClick={() => insertText('![Texto descriptivo](', ')')}
-                        className="p-1 hover:bg-muted border border-transparent hover:border-border/50 rounded text-muted-foreground hover:text-foreground text-xs flex items-center gap-1"
-                        title="Tag de Imagen"
-                    >
-                        <ImageIcon className="h-3.5 w-3.5" />
-                    </button>
-                </div>
-            )}
-
-            {/* Workspace Area */}
-            <div className="flex-1 flex gap-5 h-[0px] overflow-hidden">
-                {/* Editor textarea */}
-                {(viewMode === 'editor' || viewMode === 'split') && (
-                    <div className="flex-1 flex flex-col min-w-[200px] h-full">
-                        <textarea
-                            id="markdown-textarea"
-                            value={markdownContent || ''}
-                            onChange={handleTextChange}
-                            className="flex-1 w-full bg-background border border-border/80 rounded-xl p-4 font-mono text-sm text-foreground focus:outline-none focus:border-primary/80 resize-none overflow-y-auto leading-relaxed"
-                            placeholder="Comienza a escribir o escanea un apunte..."
-                        />
-                    </div>
-                )}
-
-                {/* Preview div */}
-                {(viewMode === 'preview' || (viewMode === 'split' && typeof window !== 'undefined' && window.innerWidth >= 1024)) && (
-                    <div className="flex-1 bg-background/35 border border-border/50 rounded-xl p-5 overflow-y-auto h-full">
-                        <div className="prose prose-invert max-w-none wrap-break-word">
-                            <ReactMarkdown
-                                remarkPlugins={[remarkGfm, remarkMath]}
-                                rehypePlugins={[rehypeKatex]}
-                                components={markdownComponents}
-                            >
-                                {markdownContent || '*El editor está vacío. Escribe algo para previsualizarlo.*'}
-                            </ReactMarkdown>
-                        </div>
-                    </div>
+            {/* Área de contenido con scroll */}
+            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                {modoVista === 'primaria' ? (
+                    canvas.nodes.map((nodo) => <TarjetaNodo key={nodo.id} nodo={nodo} />)
+                ) : (
+                    // Vista JSON cruda para inspeccionar o copiar el canvas
+                    <pre className="bg-background border border-border/80 rounded-xl p-4 text-xs font-mono text-foreground/80 overflow-x-auto whitespace-pre-wrap break-words">
+                        {JSON.stringify(canvas, null, 2)}
+                    </pre>
                 )}
             </div>
         </Card>
     );
+};
+
+// Tarjeta individual para cada nodo del canvas
+const TarjetaNodo = ({ nodo }: { nodo: CanvasNode }) => {
+    if (nodo.type === 'file') {
+        return (
+            <div className="bg-background/50 border border-border/60 rounded-xl p-4 flex flex-col gap-2">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold uppercase tracking-wider">
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    Nodo de imagen
+                </div>
+                {nodo.file && (
+                    // Usamos img nativo porque la URL puede ser externa (servidor del backend)
+                    <img
+                        src={nodo.file}
+                        alt="Imagen del canvas"
+                        className="max-h-48 object-contain rounded-lg border border-border bg-background"
+                    />
+                )}
+            </div>
+        );
+    }
+
+    return <BloqueMarkdown contenido={nodo.text || ''} />;
 };
